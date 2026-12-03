@@ -1,3 +1,5 @@
+import { getMoveRange, getBasicRange } from "./Grid.js";
+
 export class Ability {
     #user;
     #name;
@@ -5,11 +7,11 @@ export class Ability {
     #maxCD; // 1 = "once a turn", 0 = "unlimited uses"
     #CD = 0;
 
-    constructor(user, name, desc, CD) {
+    constructor(user, name, desc, maxCD) {
         this.#user = user;
         this.#name = name;
         this.#desc = desc;
-        this.#maxCD = CD;
+        this.#maxCD = maxCD;
     }
 
     get user() { return this.#user; }
@@ -47,10 +49,12 @@ export class BasicMove extends Ability {
         return(getMoveRange(grid, this.user));
     }
 
-    effect(targetTile) {
+    effect(grid, targetTile) {
+        grid[this.user.x][this.user.y].contains = 0;
         this.user.x = targetTile.x;
         this.user.y = targetTile.y;
-        CD = maxCD;
+        grid[targetTile.x][targetTile.y].contains = this.user;
+        this.CD = this.maxCD;
     }
 }
 

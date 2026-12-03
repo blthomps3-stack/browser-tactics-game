@@ -55,17 +55,17 @@ export class BasicMove extends Ability {
 }
 
 export class BasicAttack extends Ability {
-    #range;
+    #dist;
     #damage;
 
-    constructor(user, name, desc, range, damage){
+    constructor(user, name, desc, dist, damage){
         super(user, name, desc, 1);
-        this.#range = range;
+        this.#dist = dist;
         this.#damage = damage;
     }
 
     getRange(grid) {
-        return(getBasicRange(grid, this.user, this.range));
+        return(getBasicRange(grid, this.user, this.#dist));
     }
 
     effect(targetTile) {

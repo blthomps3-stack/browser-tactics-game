@@ -63,3 +63,40 @@ export function getMoveRange(grid, unit){
 
     return [];
 }
+
+export function getBasicRange(grid, unit, dist){
+    initSearch(grid);
+    let start = grid[unit.x][unit.y]
+    let openList = [];
+    let range = [];
+    start.g = 0;
+    openList.push(start);
+
+    while(openList.length > 0){
+        let current = openList[0];
+
+        if(current.g > dist){
+            return range;
+        } else { range.push(current) }
+
+        openList.shift();
+        current.closed = true;
+        let neighbors = current.neighbors;
+        
+        for(let i = 0; i < neighbors.length; i++){
+            let neighbor = neighbors[i];
+            if(!neighbor.closed){
+                if(!neighbor.visited){
+                    neighbor.g = current.g + 1;
+                    openList.push(neighbor);
+                    neighbor.visited = true;
+                }
+                else if(neighbor.g > current.g + 1){
+                    neighbor.g = current.g + 1;
+                }
+            }
+        }
+    }
+
+    return [];
+}

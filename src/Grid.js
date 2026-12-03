@@ -100,3 +100,14 @@ export function getBasicRange(grid, unit, dist){
 
     return [];
 }
+
+export function moveUnit(grid, unit, targetTile){
+    if(!grid[targetTile.x][targetTile.y].contains){
+        grid[unit.x][unit.y].contains = 0;
+        unit.x = targetTile.x;
+        unit.y = targetTile.y;
+        grid[targetTile.x][targetTile.y].contains = unit;
+    } else {
+        console.log("Cannot move unit to occupied tile.");
+    }
+}

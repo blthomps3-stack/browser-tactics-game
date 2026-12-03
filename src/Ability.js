@@ -1,4 +1,4 @@
-import { getMoveRange, getBasicRange } from "./Grid.js";
+import { moveUnit, getMoveRange, getBasicRange } from "./Grid.js";
 
 export class Ability {
     #user;
@@ -50,10 +50,7 @@ export class BasicMove extends Ability {
     }
 
     effect(grid, targetTile) {
-        grid[this.user.x][this.user.y].contains = 0;
-        this.user.x = targetTile.x;
-        this.user.y = targetTile.y;
-        grid[targetTile.x][targetTile.y].contains = this.user;
+        moveUnit(grid, this.user, targetTile);
         this.CD = this.maxCD;
     }
 }

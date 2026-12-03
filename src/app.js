@@ -76,15 +76,6 @@ const player = new Player(2, 5, '#652886', 4);
 roomGrid[player.x][player.y].contains = player;
 const units = [player];
 
-function moveUnit(unit, x, y){
-    if(!roomGrid[x][y].contains){
-        roomGrid[unit.x][unit.y].contains = 0;
-        unit.x = x;
-        unit.y = y;
-        roomGrid[x][y].contains = unit;
-    }
-}
-
 let selection = null;
 let selectedAbility = null;
 let controlMode = "Default"; // 3 planned modes are Default, Info, and Action (info and action are merged currently)

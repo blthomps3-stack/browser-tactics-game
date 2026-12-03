@@ -1,3 +1,5 @@
+import { Ability, BasicMove, BasicAttack } from "./Ability.js";
+
 export class Unit {
     #x;
     #y;
@@ -34,9 +36,14 @@ export class Unit {
 }
 
 export class Player extends Unit {
+    #abilities;
+
     constructor(x, y, color, speed){
         super(x, y, color, speed);
+        this.#abilities = [new BasicMove(this), new BasicAttack(this, "attack", "basic attack", 7, 100)];
     }
+
+    get abilities() { return this.#abilities; }
 
     renderUnit(size, ctx) {
         ctx.fillStyle = this.color;

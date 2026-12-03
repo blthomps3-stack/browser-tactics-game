@@ -4,6 +4,7 @@ import { GridPoint, getMoveRange } from "./Grid.js";
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
+const abbtns = document.getElementById('abilityButtons');
 
 const TILE_SIZE = 40;
 const MAP_WIDTH = 20;
@@ -75,16 +76,8 @@ const player = new Player(2, 5, '#652886', 4);
 roomGrid[player.x][player.y].contains = player;
 const units = [player];
 
-function moveUnit(unit, x, y){
-    if(!roomGrid[x][y].contains){
-        roomGrid[unit.x][unit.y].contains = 0;
-        unit.x = x;
-        unit.y = y;
-        roomGrid[x][y].contains = unit;
-    }
-}
-
 let selection = null;
+let selectedAbility = null;
 let controlMode = "Default"; // 3 planned modes are Default, Info, and Action (info and action are merged currently)
 let currentRange = [];
 
@@ -96,25 +89,43 @@ canvas.addEventListener("click", function(e) {
     if (controlMode === "Default") {
         if(roomGrid[mouseX][mouseY].contains !== 0 && roomGrid[mouseX][mouseY].contains !== 1){
             selection = roomGrid[mouseX][mouseY].contains;
-            controlMode = "Action";
-            currentRange = getMoveRange(roomGrid, selection);
+            controlMode = "Info";
+            showAbilities(selection);
         }
     } else if (controlMode === "Action") {
         if(currentRange.includes(roomGrid[mouseX][mouseY])){
-            moveUnit(player, mouseX, mouseY);
+            selectedAbility.effect(roomGrid, roomGrid[mouseX][mouseY]);
             currentRange = [];
+            controlMode === "Info";
         }
     }
 });
 
-
 window.addEventListener("keydown", function(e) {
-    if(e.key == "Escape") {
+    if(e.key === "Escape") {
         controlMode = "Default";
+        hideAbilities();
         selection = null;
         currentRange = [];
     }
 });
+
+function showAbilities(unit){
+    unit.abilities.forEach(ability => {
+        const abilityButton = document.createElement("button");
+        abilityButton.innerText = ability.name;
+        abilityButton.addEventListener('click', function() {
+            controlMode = "Action";
+            selectedAbility = ability;
+            currentRange = ability.getRange(roomGrid);
+        });
+        abbtns.appendChild(abilityButton);
+    });
+}
+
+function hideAbilities() {
+    abbtns.innerHTML = "";
+}
 
 function update(deltaTime) {}
 function render() {

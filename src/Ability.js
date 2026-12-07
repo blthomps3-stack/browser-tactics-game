@@ -1,4 +1,4 @@
-import { moveUnit, getMoveRange, getBasicRange } from "./Grid.js";
+import { grid, moveUnit, getMoveRange, getBasicRange } from "./Grid.js";
 
 export class Ability {
     #user;
@@ -45,12 +45,12 @@ export class BasicMove extends Ability {
         super(user, "Move", "Move to a space within your movement range.", 1);
     }
 
-    getRange(grid) {
-        return(getMoveRange(grid, this.user));
+    getRange() {
+        return(getMoveRange(this.user));
     }
 
-    effect(grid, targetTile) {
-        moveUnit(grid, this.user, targetTile);
+    effect(targetTile) {
+        moveUnit(this.user, targetTile);
         this.CD = this.maxCD;
     }
 }
@@ -65,8 +65,8 @@ export class BasicAttack extends Ability {
         this.#damage = damage;
     }
 
-    getRange(grid) {
-        return(getBasicRange(grid, this.user, this.#dist));
+    getRange() {
+        return(getBasicRange(this.user, this.#dist));
     }
 
     effect(targetTile) {

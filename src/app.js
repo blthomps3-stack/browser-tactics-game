@@ -9,7 +9,7 @@ const abbtns = document.getElementById('abilityButtons');
 const TILE_SIZE = 40;
 
 const player = new Player(2, 5, '#652886', 4);
-grid[player.x][player.y].contains = player;
+grid[player.x][player.y].occupant = player;
 const units = [player];
 
 const gameState = {
@@ -22,10 +22,10 @@ const gameState = {
 const modeHandlers = {
     Default: {
         onTileClick(tile) {
-            if(!tile.contains){
+            if(!tile.occupant){
                 return;
             }
-            gameState.selectedUnit = tile.contains;
+            gameState.selectedUnit = tile.occupant;
             gameState.mode = "Info";
             showAbilities(gameState.selectedUnit);
         },
@@ -35,8 +35,8 @@ const modeHandlers = {
     },
     Info: {
         onTileClick(tile) {
-            if(tile.contains){
-                gameState.selectedUnit = tile.contains;
+            if(tile.occupant){
+                gameState.selectedUnit = tile.occupant;
             } else {
                 gameState.selectedUnit = null;
                 gameState.mode = "Default";
@@ -91,7 +91,8 @@ window.addEventListener("keydown", function(e) {
         dispatch({ type: "CANCEL" });
     }
     else if (e.key === "Shift") {
-        console.log(gameState);
+        //for testing
+        //console.log(gameState);
     }
 });
 
@@ -115,7 +116,7 @@ function render() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for(let col = 0; col < grid.width; col++){
         for(let row = 0; row < grid.height; row++){
-            ctx.fillStyle = grid[col][row].contains === 1 ? "#333" : "#eee"
+            ctx.fillStyle = grid[col][row].occupant === 1 ? "#333" : "#eee"
             ctx.fillRect(col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE -1, TILE_SIZE -1);
         }
     }

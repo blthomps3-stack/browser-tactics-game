@@ -28,19 +28,19 @@ export class GridPoint {
     #x;
     #y;
     #neighbors = [];
-    #contains;
+    #occupant;
 
     constructor(x, y) {
         this.#x = x;
         this.#y = y;
-        this.#contains = 0; // empty by default
+        this.#occupant = null; // empty by default
     }
 
     get x() { return this.#x; }
     get y() { return this.#y; }
     get neighbors() { return this.#neighbors; }
-    set contains(obj) { this.#contains = obj; }
-    get contains() { return this.#contains; }
+    set occupant(obj) { this.#occupant = obj; }
+    get occupant() { return this.#occupant; }
 }
 
 function generateGrid() {
@@ -50,7 +50,7 @@ function generateGrid() {
         for(let j = 0; j < MAP_HEIGHT; j++){
             grid[i][j] = new GridPoint(i, j);
             if(baseGrid[i][j] == 1){
-                grid[i][j].contains = 1;
+                grid[i][j].occupant = 1;
             }
         }
     }
@@ -113,7 +113,7 @@ export function getMoveRange(unit){
         
         for(let i = 0; i < neighbors.length; i++){
             let neighbor = neighbors[i];
-            if(!neighbor.closed && !neighbor.contains){
+            if(!neighbor.closed && !neighbor.occupant){
                 if(!neighbor.visited){
                     neighbor.g = current.g + 1;
                     openList.push(neighbor);
@@ -167,11 +167,11 @@ export function getBasicRange(unit, dist){
 }
 
 export function moveUnit(unit, targetTile){
-    if(!grid[targetTile.x][targetTile.y].contains){
-        grid[unit.x][unit.y].contains = 0;
+    if(!grid[targetTile.x][targetTile.y].occupant){
+        grid[unit.x][unit.y].occupant = 0;
         unit.x = targetTile.x;
         unit.y = targetTile.y;
-        grid[targetTile.x][targetTile.y].contains = unit;
+        grid[targetTile.x][targetTile.y].occupant = unit;
     } else {
         console.log("Cannot move unit to occupied tile.");
     }

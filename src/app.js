@@ -12,37 +12,86 @@ const player = new Player(2, 5, '#652886', 4);
 grid[player.x][player.y].contains = player;
 const units = [player];
 
-let selection = null;
-let selectedAbility = null;
-let controlMode = "Default"; // 3 planned modes are Default, Info, and Action (info and action are merged currently)
-let currentRange = [];
+const gameState = {
+    mode: "Default", // "Default" | "Info" | "Action"
+    selectedUnit: null,
+    selectedAbility: null,
+    validTiles: []
+};
+
+const modeHandlers = {
+    Default: {
+        onTileClick(tile) {
+            if(!tile.contains){
+                return;
+            }
+            gameState.selectedUnit = tile.contains;
+            gameState.mode = "Info";
+            showAbilities(gameState.selectedUnit);
+        },
+        onCancel(){
+            // already in default mode, nothing to deselect
+        }
+    },
+    Info: {
+        onTileClick(tile) {
+            if(tile.contains){
+                gameState.selectedUnit = tile.contains;
+            } else {
+                gameState.selectedUnit = null;
+                gameState.mode = "Default";
+            }
+        }, 
+        onCancel() {
+            gameState.selectedUnit = null;
+            gameState.mode = "Default";
+            hideAbilities();
+        }
+    },
+    Action: {
+        onTileClick(tile) {
+            if(!gameState.validTiles.includes(tile)) return;
+            gameState.selectedAbility.effect(tile);
+            gameState.selectedAbility = null;
+            gameState.validTiles = [];
+            gameState.mode = "Info";
+        },
+        onCancel() {
+            gameState.selectedAbility = null;
+            gameState.validTiles = [];
+            gameState.mode = "Info";
+        }
+    }
+}
+
+function enterActionMode(ability) {
+    if(!gameState.selectedUnit) return;
+    gameState.mode = "Action";
+    gameState.selectedAbility = ability;
+    gameState.validTiles = ability.getRange();
+}
+
+function dispatch(event) {
+    const handler = modeHandlers[gameState.mode];
+    if (event.type === "TILE_CLICK") handler?.onTileClick(event.tile);
+    if (event.type === "CANCEL") handler?.onCancel();
+}
 
 canvas.addEventListener("click", function(e) {
-    let mouseX = Math.floor(e.offsetX / TILE_SIZE);
-    let mouseY = Math.floor(e.offsetY / TILE_SIZE);
-
-    // console.log(`(${mouseX}, ${mouseY})`)
-    if (controlMode === "Default") {
-        if(grid[mouseX][mouseY].contains !== 0 && grid[mouseX][mouseY].contains !== 1){
-            selection = grid[mouseX][mouseY].contains;
-            controlMode = "Info";
-            showAbilities(selection);
-        }
-    } else if (controlMode === "Action") {
-        if(currentRange.includes(grid[mouseX][mouseY])){
-            selectedAbility.effect(grid[mouseX][mouseY]);
-            currentRange = [];
-            controlMode === "Info";
-        }
+    const mouseX = Math.floor(e.offsetX / TILE_SIZE);
+    const mouseY = Math.floor(e.offsetY / TILE_SIZE);
+    const tile = grid[mouseX]?.[mouseY];
+    if(tile){
+        dispatch({type: "TILE_CLICK", tile});
     }
 });
 
 window.addEventListener("keydown", function(e) {
     if(e.key === "Escape") {
-        controlMode = "Default";
-        hideAbilities();
-        selection = null;
-        currentRange = [];
+        dispatch({ type: "CANCEL" });
+    }
+    else if (e.key === "Shift") {
+        console.log(gameState);
     }
 });
 
@@ -51,9 +100,7 @@ function showAbilities(unit){
         const abilityButton = document.createElement("button");
         abilityButton.innerText = ability.name;
         abilityButton.addEventListener('click', function() {
-            controlMode = "Action";
-            selectedAbility = ability;
-            currentRange = ability.getRange();
+            enterActionMode(ability);
         });
         abbtns.appendChild(abilityButton);
     });
@@ -73,9 +120,9 @@ function render() {
         }
     }
     
-    for(let i = 0; i < currentRange.length; i++){
+    for(let i = 0; i < gameState.validTiles.length; i++){
         ctx.fillStyle = "#4b7cd0";
-        ctx.fillRect(currentRange[i].x * TILE_SIZE, currentRange[i].y * TILE_SIZE, TILE_SIZE -1, TILE_SIZE -1);
+        ctx.fillRect(gameState.validTiles[i].x * TILE_SIZE, gameState.validTiles[i].y * TILE_SIZE, TILE_SIZE -1, TILE_SIZE -1);
     }
 
     units.forEach((unit) => unit.renderUnit(TILE_SIZE, ctx));

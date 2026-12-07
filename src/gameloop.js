@@ -1,13 +1,13 @@
 export class GameLoop{
     constructor(updateCallback, renderCallback) {
-        this.LastTime = 0;
+        this.lastTime = 0;
         this.update = updateCallback;
         this.render = renderCallback;
         this.isRunning = false;
     }
     start() {
         this.isRunning = true;
-        this.LastTime = performance.now();
+        this.lastTime = performance.now();
         requestAnimationFrame(this.loop.bind(this));
     }
     loop(currentTime) {

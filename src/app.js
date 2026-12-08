@@ -8,7 +8,7 @@ const abbtns = document.getElementById('abilityButtons');
 
 const TILE_SIZE = 40;
 
-const player = new Player(2, 5, '#652886', 4);
+const player = new Player(2, 5, '#652886', 100, 4);
 grid[player.x][player.y].occupant = player;
 const units = [player];
 

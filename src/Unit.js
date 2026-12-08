@@ -24,19 +24,6 @@ export class Unit {
     get shape() { return this.#shape; }
     get faction() { return this.#faction; }
     set faction(str) { this.#faction = str; }
-    
-    renderUnit(size, ctx) {
-        ctx.fillStyle = this.color;
-        ctx.beginPath();
-        ctx.arc(
-            (this.x * size) + (size / 2),
-            (this.y * size) + (size / 2),
-            size / 2,
-            0,
-            Math.PI * 2
-        );
-        ctx.fill();
-    }
 }
 
 export class Cover extends Unit {
@@ -86,18 +73,5 @@ export class Player extends Combatant {
     constructor(x, y, color, hp, speed){
         super(x, y, color, "Player", hp, speed);
         this.abilities.push(new BasicMove(this), new BasicAttack(this, "attack", "basic attack", 7, 100));
-    }
-    
-    renderUnit(size, ctx) {
-        ctx.fillStyle = this.color;
-        ctx.beginPath();
-        ctx.arc(
-            (this.x * size) + (size / 2),
-            (this.y * size) + (size / 2),
-            size / 2.5,
-            0,
-            Math.PI * 2
-        );
-        ctx.fill();
     }
 }

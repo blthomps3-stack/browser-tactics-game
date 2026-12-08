@@ -1,6 +1,7 @@
 import { GameLoop } from "./gameloop.js";
 import { Unit, Player } from "./Unit.js";
 import { grid, GridPoint, getMoveRange } from "./Grid.js";
+import { Renderer } from "./Renderer.js";
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -113,23 +114,11 @@ function hideAbilities() {
 
 function update(deltaTime) {}
 function render() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for(let col = 0; col < grid.width; col++){
-        for(let row = 0; row < grid.height; row++){
-            ctx.fillStyle = grid[col][row].occupant === 1 ? "#333" : "#eee"
-            ctx.fillRect(col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE -1, TILE_SIZE -1);
-        }
-    }
-    
-    for(let i = 0; i < gameState.validTiles.length; i++){
-        ctx.fillStyle = "#4b7cd0";
-        ctx.fillRect(gameState.validTiles[i].x * TILE_SIZE, gameState.validTiles[i].y * TILE_SIZE, TILE_SIZE -1, TILE_SIZE -1);
-    }
-
-    units.forEach((unit) => unit.renderUnit(TILE_SIZE, ctx));
+    renderer.draw(units, gameState)
 }
 
 canvas.width = grid.width * TILE_SIZE;
 canvas.height = grid.height * TILE_SIZE;
+const renderer = new Renderer(ctx, TILE_SIZE);
 const engine = new GameLoop(update, render);
 engine.start();

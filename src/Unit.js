@@ -1,4 +1,4 @@
-import { Ability, BasicMove, BasicAttack } from "./Ability.js";
+import { BasicMove, BasicAttack } from "./Ability.js";
 
 export class Unit {
     #x;
@@ -24,25 +24,6 @@ export class Unit {
     get shape() { return this.#shape; }
     get faction() { return this.#faction; }
     set faction(str) { this.#faction = str; }
-}
-
-export class Cover extends Unit {
-    #hp; 
-
-    constructor(x,y){
-        super(x, y, "#333", "Square", "Neutral");
-        this.#hp = 2;
-    }
-
-    get hp() { return this.#hp; }
-    set hp(int) { this.#hp = int; }
-
-    damage(amnt) {
-        if(amnt > 0){
-            this.#hp--;
-            this.color = "#622020";
-        }
-    }
 }
 
 export class Combatant extends Unit {

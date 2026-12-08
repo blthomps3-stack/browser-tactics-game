@@ -13,7 +13,7 @@ export class Renderer {
         // base grid
         for(let x = 0; x < grid.length; x++) {
             for(let y = 0; y < grid[0].length; y++) {
-                ctx.fillStyle = "#eee"; // cover isn't currently rendered
+                ctx.fillStyle = "#eee";
                 ctx.fillRect(x * tileSize, y * tileSize, tileSize-1, tileSize-1);
             }
         }
@@ -24,19 +24,25 @@ export class Renderer {
             ctx.fillRect(tile.x * tileSize, tile.y * tileSize, tileSize-1, tileSize-1);
         }
 
+        // obstacles
+        for(const obstacle of grid.obstacles) {
+            ctx.fillStyle = obstacle.color;
+            ctx.fillRect(obstacle.x * tileSize, obstacle.y * tileSize, tileSize-1, tileSize-1);
+        }
+
         // units
         for(const unit of units) {
             ctx.fillStyle = unit.color;
             if(unit.shape === "Circle"){
                 const cx = (unit.x + 0.5) * tileSize;
                 const cy = (unit.y + 0.5) * tileSize;
-                const radius = tileSize / 2;
+                const radius = tileSize / 2.5;
 
                 ctx.beginPath();
                 ctx.arc(cx, cy, radius, 0, Math.PI * 2);
                 ctx.fill();
             } else if ( unit.shape === "Square"){
-                ctx.fillRect(x * tileSize, y * tileSize, tileSize-1, tileSize-1);
+                ctx.fillRect(unit.x * tileSize, unit.y * tileSize, tileSize-1, tileSize-1);
             }
 
             if (unit === state.selectedUnit) {

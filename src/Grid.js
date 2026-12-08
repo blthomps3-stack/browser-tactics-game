@@ -1,3 +1,5 @@
+import { Cover } from "./Obstacle.js";
+
 const baseGrid = [
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
@@ -45,12 +47,14 @@ export class GridPoint {
 
 function generateGrid() {
     let grid = new Array(MAP_WIDTH);
+    grid.obstacles = [];
     for(let i = 0; i < MAP_WIDTH; i++){
         grid[i] = new Array(MAP_HEIGHT);
         for(let j = 0; j < MAP_HEIGHT; j++){
             grid[i][j] = new GridPoint(i, j);
             if(baseGrid[i][j] == 1){
-                grid[i][j].occupant = 1;
+                grid.obstacles.push(new Cover(i, j))
+                grid[i][j].occupant = grid.obstacles.at(-1);
             }
         }
     }

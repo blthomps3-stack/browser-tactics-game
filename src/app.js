@@ -93,7 +93,7 @@ window.addEventListener("keydown", function(e) {
     }
     else if (e.key === "Shift") {
         //for testing
-        //console.log(gameState);
+        console.log(grid.obstacles);
     }
 });
 

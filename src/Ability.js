@@ -1,4 +1,4 @@
-import { grid, moveUnit, getMoveRange, getBasicRange } from "./Grid.js";
+import { moveUnit, getMoveRange, getBasicRange } from "./Grid.js";
 
 export class Ability {
     #user;

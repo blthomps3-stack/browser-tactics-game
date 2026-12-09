@@ -47,14 +47,14 @@ export class GridPoint {
 
 function generateGrid() {
     let grid = new Array(MAP_WIDTH);
-    grid.obstacles = [];
+    grid.units = [];
     for(let i = 0; i < MAP_WIDTH; i++){
         grid[i] = new Array(MAP_HEIGHT);
         for(let j = 0; j < MAP_HEIGHT; j++){
             grid[i][j] = new GridPoint(i, j);
             if(baseGrid[i][j] == 1){
-                grid.obstacles.push(new Cover(i, j))
-                grid[i][j].occupant = grid.obstacles.at(-1);
+                grid.units.push(new Cover(i, j))
+                grid[i][j].occupant = grid.units.at(-1);
             }
         }
     }
@@ -178,5 +178,13 @@ export function moveUnit(unit, targetTile){
         grid[targetTile.x][targetTile.y].occupant = unit;
     } else {
         console.log("Cannot move unit to occupied tile.");
+    }
+}
+
+export function destroyUnit(unit) {
+    const index = grid.units.indexOf(unit);
+    if(index !== -1) {
+        grid.units.splice(index, 1);
+        grid[unit.x][unit.y].occupant = 0;
     }
 }

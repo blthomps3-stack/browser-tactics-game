@@ -1,4 +1,4 @@
-import { moveUnit, getMoveRange, getBasicRange } from "./Grid.js";
+import { moveUnit, destroyUnit, getMoveRange, getBasicRange } from "./Grid.js";
 
 export class Ability {
     #user;
@@ -64,12 +64,23 @@ export class BasicAttack extends Ability {
         this.#dist = dist;
         this.#damage = damage;
     }
+    
+    get damage() { return this.#damage; }
+    set damage(int) { this.#damage = int; }
+    get dist() { return this.#dist; }
+    set dist(int) { this.#dist = int; }
 
     getRange() {
         return(getBasicRange(this.user, this.#dist));
     }
 
     effect(targetTile) {
-        // Gonna need to implement a damage-taking function
+        if(targetTile.occupant){
+            targetTile.occupant.damage(this.#damage);
+            if(targetTile.occupant.hp <= 0){
+                destroyUnit(targetTile.occupant);
+            }
+        }
+        this.CD = this.maxCD;
     }
 }

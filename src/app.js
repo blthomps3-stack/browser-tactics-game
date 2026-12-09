@@ -1,7 +1,8 @@
 import { GameLoop } from "./gameloop.js";
 import { Unit, Player } from "./Unit.js";
-import { grid, GridPoint, getMoveRange } from "./Grid.js";
+import { grid, GridPoint, getMoveRange, destroyUnit } from "./Grid.js";
 import { Renderer } from "./Renderer.js";
+import { Cover } from "./Obstacle.js";
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -11,7 +12,7 @@ const TILE_SIZE = 40;
 
 const player = new Player(2, 5, '#652886', 100, 4);
 grid[player.x][player.y].occupant = player;
-const units = [player];
+grid.units.push(player);
 
 const gameState = {
     mode: "Default", // "Default" | "Info" | "Action"
@@ -93,7 +94,7 @@ window.addEventListener("keydown", function(e) {
     }
     else if (e.key === "Shift") {
         //for testing
-        //console.log(gameState);
+        console.log(grid.units);
     }
 });
 
@@ -114,7 +115,7 @@ function hideAbilities() {
 
 function update(deltaTime) {}
 function render() {
-    renderer.draw(units, gameState);
+    renderer.draw(gameState);
 }
 
 canvas.width = grid.width * TILE_SIZE;

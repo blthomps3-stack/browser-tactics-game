@@ -1,3 +1,6 @@
+// Currently the only purpose of Obstacle.js is just for the sake of avoiding circular dependency
+// (If they were counted as Units there'd be a Grid -> Units -> Abilities -> Grid loop)
+
 export class Obstacle {
     #x;
     #y;
@@ -17,6 +20,8 @@ export class Obstacle {
     set y(int) { this.#y = int; }
     get color() { return this.#color; }
     set color(str) { this.#color = str; }
+    get shape() { return this.#shape; }
+    set shape(str) { this.#shape = str; }
 }
 
 export class Cover extends Obstacle {

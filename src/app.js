@@ -93,7 +93,7 @@ window.addEventListener("keydown", function(e) {
     }
     else if (e.key === "Shift") {
         //for testing
-        console.log(grid.obstacles);
+        //console.log(gameState);
     }
 });
 
@@ -114,7 +114,7 @@ function hideAbilities() {
 
 function update(deltaTime) {}
 function render() {
-    renderer.draw(units, gameState)
+    renderer.draw(units, gameState);
 }
 
 canvas.width = grid.width * TILE_SIZE;

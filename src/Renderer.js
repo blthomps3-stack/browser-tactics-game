@@ -42,7 +42,9 @@ export class Renderer {
                 ctx.arc(cx, cy, radius, 0, Math.PI * 2);
                 ctx.fill();
             } else if ( unit.shape === "Square"){
-                ctx.fillRect(unit.x * tileSize, unit.y * tileSize, tileSize-1, tileSize-1);
+                ctx.beginPath();
+                ctx.rect(unit.x * tileSize, unit.y * tileSize, tileSize-1, tileSize-1);
+                ctx.fill();
             }
 
             if (unit === state.selectedUnit) {

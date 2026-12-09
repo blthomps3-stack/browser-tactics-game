@@ -26,7 +26,7 @@ export class Ability {
     set CD(cd) { this.#CD = cd; }
 
     isUsable() {
-        return CD === 0;
+        return this.#CD === 0;
     }
 
     getRange() {

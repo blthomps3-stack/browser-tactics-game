@@ -26,7 +26,10 @@ export class Ability {
     set CD(cd) { this.#CD = cd; }
 
     isUsable() {
-        return this.#CD === 0;
+        if(this.#CD === 0 && this.#user.faction === "Player"){
+            return true;
+        }
+        return false;
     }
 
     getRange() {

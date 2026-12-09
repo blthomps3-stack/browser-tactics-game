@@ -56,3 +56,10 @@ export class Player extends Combatant {
         this.abilities.push(new BasicMove(this), new BasicAttack(this, "attack", "basic attack", 7, 100));
     }
 }
+
+export class Enemy extends Combatant {
+    constructor(x,y,color,hp, speed){
+        super(x,y,color, "Enemy", hp, speed);
+        this.abilities.push(new BasicMove(this), new BasicAttack(this, "attack", "basic attack", 7, 20));
+    }
+}

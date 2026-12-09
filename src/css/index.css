@@ -22,3 +22,7 @@ button {
     height: 180px;
     width: 270px;
 }
+
+.unusable {
+    background-color: grey;
+}

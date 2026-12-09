@@ -20,7 +20,7 @@ export class Renderer {
 
         // targetable tiles during action mode
         for(const tile of state.validTiles) {
-            ctx.fillStyle = "rgba(75, 124, 208, 0.45)";
+            ctx.fillStyle = state.highlightCol;
             ctx.fillRect(tile.x * tileSize, tile.y * tileSize, tileSize-1, tileSize-1);
         }
 

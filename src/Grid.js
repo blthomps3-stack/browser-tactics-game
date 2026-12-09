@@ -1,23 +1,92 @@
+import { Cover } from "./Obstacle.js";
+
+const baseGrid = [
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 1, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 1, 1, 0, 0, 1],
+    [1, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+    [1, 0, 1, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 1, 0, 0, 1, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 1, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 1, 0, 0, 0, 0, 1, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+];
+
+const MAP_WIDTH = baseGrid.length;
+const MAP_HEIGHT = baseGrid[0].length;
+
 export class GridPoint {
     #x;
     #y;
     #neighbors = [];
-    #contains;
+    #occupant;
 
     constructor(x, y) {
         this.#x = x;
         this.#y = y;
-        this.#contains = 0; // empty by default
+        this.#occupant = null; // empty by default
     }
 
     get x() { return this.#x; }
     get y() { return this.#y; }
     get neighbors() { return this.#neighbors; }
-    set contains(obj) { this.#contains = obj; }
-    get contains() { return this.#contains; }
+    set occupant(obj) { this.#occupant = obj; }
+    get occupant() { return this.#occupant; }
 }
 
-function initSearch(grid){
+function generateGrid() {
+    let grid = new Array(MAP_WIDTH);
+    grid.obstacles = [];
+    for(let i = 0; i < MAP_WIDTH; i++){
+        grid[i] = new Array(MAP_HEIGHT);
+        for(let j = 0; j < MAP_HEIGHT; j++){
+            grid[i][j] = new GridPoint(i, j);
+            if(baseGrid[i][j] == 1){
+                grid.obstacles.push(new Cover(i, j))
+                grid[i][j].occupant = grid.obstacles.at(-1);
+            }
+        }
+    }
+
+    for(let i = 0; i < MAP_WIDTH; i++){
+        for(let j = 0; j < MAP_HEIGHT; j++){
+            if(i != 0){
+                grid[i][j].neighbors.push(grid[i-1][j]);
+            }
+            if(j != 0) {
+                grid[i][j].neighbors.push(grid[i][j-1]);
+            }
+            if(i != MAP_WIDTH-1){
+                grid[i][j].neighbors.push(grid[i+1][j]);
+            }
+            if(j != MAP_HEIGHT -1) {
+                grid[i][j].neighbors.push(grid[i][j+1]);
+            }
+        }
+    }
+
+    grid.width = grid.length;
+    grid.height = grid[0].length;
+
+    console.log(grid);
+
+    return(grid);
+}
+
+export const grid = generateGrid();
+
+function initSearch(){
     for(let x = 0; x < grid.length; x++){
         for(let y = 0; y < grid[x].length; y++){
             grid[x][y].visited = false;
@@ -26,7 +95,7 @@ function initSearch(grid){
     }
 }
 
-export function getMoveRange(grid, unit){
+export function getMoveRange(unit){
     initSearch(grid);
     let start = grid[unit.x][unit.y]
     let speed = unit.speed;
@@ -48,7 +117,7 @@ export function getMoveRange(grid, unit){
         
         for(let i = 0; i < neighbors.length; i++){
             let neighbor = neighbors[i];
-            if(!neighbor.closed && !neighbor.contains){
+            if(!neighbor.closed && !neighbor.occupant){
                 if(!neighbor.visited){
                     neighbor.g = current.g + 1;
                     openList.push(neighbor);
@@ -64,7 +133,7 @@ export function getMoveRange(grid, unit){
     return [];
 }
 
-export function getBasicRange(grid, unit, dist){
+export function getBasicRange(unit, dist){
     initSearch(grid);
     let start = grid[unit.x][unit.y]
     let openList = [];
@@ -101,12 +170,12 @@ export function getBasicRange(grid, unit, dist){
     return [];
 }
 
-export function moveUnit(grid, unit, targetTile){
-    if(!grid[targetTile.x][targetTile.y].contains){
-        grid[unit.x][unit.y].contains = 0;
+export function moveUnit(unit, targetTile){
+    if(!grid[targetTile.x][targetTile.y].occupant){
+        grid[unit.x][unit.y].occupant = 0;
         unit.x = targetTile.x;
         unit.y = targetTile.y;
-        grid[targetTile.x][targetTile.y].contains = unit;
+        grid[targetTile.x][targetTile.y].occupant = unit;
     } else {
         console.log("Cannot move unit to occupied tile.");
     }

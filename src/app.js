@@ -1,112 +1,99 @@
 import { GameLoop } from "./gameloop.js";
 import { Unit, Player } from "./Unit.js";
-import { GridPoint, getMoveRange } from "./Grid.js";
+import { grid, GridPoint, getMoveRange } from "./Grid.js";
+import { Renderer } from "./Renderer.js";
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const abbtns = document.getElementById('abilityButtons');
 
 const TILE_SIZE = 40;
-const MAP_WIDTH = 20;
-const MAP_HEIGHT = 10;
 
-const baseGrid = [
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 1, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 1, 1, 0, 0, 1],
-    [1, 0, 0, 0, 0, 1, 0, 0, 0, 1],
-    [1, 0, 1, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 1, 0, 0, 1, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 1, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 1, 1, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 1, 0, 0, 0, 0, 1, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-];
-
-function generateGrid() {
-    let grid = new Array(MAP_WIDTH);
-    for(let i = 0; i < MAP_WIDTH; i++){
-        grid[i] = new Array(MAP_HEIGHT);
-        for(let j = 0; j < MAP_HEIGHT; j++){
-            grid[i][j] = new GridPoint(i, j);
-            if(baseGrid[i][j] == 1){
-                grid[i][j].contains = 1;
-            }
-        }
-    }
-
-    for(let i = 0; i < MAP_WIDTH; i++){
-        for(let j = 0; j < MAP_HEIGHT; j++){
-            if(i != 0){
-                grid[i][j].neighbors.push(grid[i-1][j]);
-            }
-            if(j != 0) {
-                grid[i][j].neighbors.push(grid[i][j-1]);
-            }
-            if(i != MAP_WIDTH-1){
-                grid[i][j].neighbors.push(grid[i+1][j]);
-            }
-            if(j != MAP_HEIGHT -1) {
-                grid[i][j].neighbors.push(grid[i][j+1]);
-            }
-        }
-    }
-
-    console.log(grid);
-
-    canvas.width = TILE_SIZE * MAP_WIDTH;
-    canvas.height = TILE_SIZE * MAP_HEIGHT;
-
-    return(grid);
-}
-
-const roomGrid = generateGrid();
-
-const player = new Player(2, 5, '#652886', 4);
-roomGrid[player.x][player.y].contains = player;
+const player = new Player(2, 5, '#652886', 100, 4);
+grid[player.x][player.y].occupant = player;
 const units = [player];
 
-let selection = null;
-let selectedAbility = null;
-let controlMode = "Default"; // 3 planned modes are Default, Info, and Action (info and action are merged currently)
-let currentRange = [];
+const gameState = {
+    mode: "Default", // "Default" | "Info" | "Action"
+    selectedUnit: null,
+    selectedAbility: null,
+    validTiles: []
+};
+
+const modeHandlers = {
+    Default: {
+        onTileClick(tile) {
+            if(!tile.occupant){
+                return;
+            }
+            gameState.selectedUnit = tile.occupant;
+            gameState.mode = "Info";
+            showAbilities(gameState.selectedUnit);
+        },
+        onCancel(){
+            // already in default mode, nothing to deselect
+        }
+    },
+    Info: {
+        onTileClick(tile) {
+            if(tile.occupant){
+                gameState.selectedUnit = tile.occupant;
+            } else {
+                gameState.selectedUnit = null;
+                gameState.mode = "Default";
+            }
+        }, 
+        onCancel() {
+            gameState.selectedUnit = null;
+            gameState.mode = "Default";
+            hideAbilities();
+        }
+    },
+    Action: {
+        onTileClick(tile) {
+            if(!gameState.validTiles.includes(tile)) return;
+            gameState.selectedAbility.effect(tile);
+            gameState.selectedAbility = null;
+            gameState.validTiles = [];
+            gameState.mode = "Info";
+        },
+        onCancel() {
+            gameState.selectedAbility = null;
+            gameState.validTiles = [];
+            gameState.mode = "Info";
+        }
+    }
+}
+
+function enterActionMode(ability) {
+    if(!gameState.selectedUnit) return;
+    gameState.mode = "Action";
+    gameState.selectedAbility = ability;
+    gameState.validTiles = ability.getRange();
+}
+
+function dispatch(event) {
+    const handler = modeHandlers[gameState.mode];
+    if (event.type === "TILE_CLICK") handler?.onTileClick(event.tile);
+    if (event.type === "CANCEL") handler?.onCancel();
+}
 
 canvas.addEventListener("click", function(e) {
-    let mouseX = Math.floor(e.offsetX / TILE_SIZE);
-    let mouseY = Math.floor(e.offsetY / TILE_SIZE);
-
-    // console.log(`(${mouseX}, ${mouseY})`)
-    if (controlMode === "Default") {
-        if(roomGrid[mouseX][mouseY].contains !== 0 && roomGrid[mouseX][mouseY].contains !== 1){
-            selection = roomGrid[mouseX][mouseY].contains;
-            controlMode = "Info";
-            showAbilities(selection);
-        }
-    } else if (controlMode === "Action") {
-        if(currentRange.includes(roomGrid[mouseX][mouseY])){
-            selectedAbility.effect(roomGrid, roomGrid[mouseX][mouseY]);
-            currentRange = [];
-            controlMode === "Info";
-        }
+    const mouseX = Math.floor(e.offsetX / TILE_SIZE);
+    const mouseY = Math.floor(e.offsetY / TILE_SIZE);
+    const tile = grid[mouseX]?.[mouseY];
+    if(tile){
+        dispatch({type: "TILE_CLICK", tile});
     }
 });
 
 window.addEventListener("keydown", function(e) {
     if(e.key === "Escape") {
-        controlMode = "Default";
-        hideAbilities();
-        selection = null;
-        currentRange = [];
+        dispatch({ type: "CANCEL" });
+    }
+    else if (e.key === "Shift") {
+        //for testing
+        //console.log(gameState);
     }
 });
 
@@ -115,9 +102,7 @@ function showAbilities(unit){
         const abilityButton = document.createElement("button");
         abilityButton.innerText = ability.name;
         abilityButton.addEventListener('click', function() {
-            controlMode = "Action";
-            selectedAbility = ability;
-            currentRange = ability.getRange(roomGrid);
+            enterActionMode(ability);
         });
         abbtns.appendChild(abilityButton);
     });
@@ -129,23 +114,11 @@ function hideAbilities() {
 
 function update(deltaTime) {}
 function render() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for(let col = 0; col < MAP_WIDTH; col++){
-        for(let row = 0; row < MAP_HEIGHT; row++){
-            ctx.fillStyle = roomGrid[col][row].contains === 1 ? "#333" : "#eee"
-            ctx.fillRect(col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE -1, TILE_SIZE -1);
-        }
-    }
-    
-    for(let i = 0; i < currentRange.length; i++){
-        ctx.fillStyle = "#4b7cd0";
-        ctx.fillRect(currentRange[i].x * TILE_SIZE, currentRange[i].y * TILE_SIZE, TILE_SIZE -1, TILE_SIZE -1);
-    }
-
-    units.forEach((unit) => unit.renderUnit(TILE_SIZE, ctx));
+    renderer.draw(units, gameState);
 }
 
-canvas.width = TILE_SIZE * MAP_WIDTH;
-canvas.height = TILE_SIZE * MAP_HEIGHT;
+canvas.width = grid.width * TILE_SIZE;
+canvas.height = grid.height * TILE_SIZE;
+const renderer = new Renderer(ctx, TILE_SIZE);
 const engine = new GameLoop(update, render);
 engine.start();

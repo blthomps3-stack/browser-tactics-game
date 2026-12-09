@@ -1,60 +1,58 @@
-import { Ability, BasicMove, BasicAttack } from "./Ability.js";
+import { BasicMove, BasicAttack } from "./Ability.js";
 
 export class Unit {
     #x;
     #y;
     #color;
-    #speed;
+    #shape;
+    #faction; // "Friendly" | "Enemy" | "Neutral"
 
-    constructor(x, y, color, speed){
+    constructor(x, y, color, shape, faction){
         this.#x = x;
         this.#y = y;
         this.#color = color;
-        this.#speed = speed;
+        this.#shape = shape;
+        this.#faction = faction;
     }
 
-    set x(int) { this.#x = int; }
     get x() { return this.#x; }
-    set y(int) { this.#y = int; }
+    set x(int) { this.#x = int; }
     get y() { return this.#y; }
+    set y(int) { this.#y = int; }
     get color() { return this.#color; }
-    set speed(int) { this.#speed = int; }
+    set color(str) { this.#color = str; }
+    get shape() { return this.#shape; }
+    get faction() { return this.#faction; }
+    set faction(str) { this.#faction = str; }
+}
+
+export class Combatant extends Unit {
+    #hp;
+    #speed;
+    #abilities;
+
+    constructor(x,y, color, faction, hp, speed){
+        super(x, y, color, "Circle", faction);
+        this.#hp = hp;
+        this.#speed = speed;
+        this.#abilities = [];
+    }
+
+    get hp() { return this.#hp; }
+    set hp(int) { this.#hp = int; }
     get speed() { return this.#speed; }
+    set speed(int) {this.#speed = int; }
+    get abilities() { return this.#abilities; }
     
-    renderUnit(size, ctx) {
-        ctx.fillStyle = this.color;
-        ctx.beginPath();
-        ctx.arc(
-            (this.x * size) + (size / 2),
-            (this.y * size) + (size / 2),
-            size / 2,
-            0,
-            Math.PI * 2
-        );
-        ctx.fill();
+    damage(amnt) {
+        this.hp -= amnt;
     }
 }
 
-export class Player extends Unit {
-    #abilities;
+export class Player extends Combatant {
 
-    constructor(x, y, color, speed){
-        super(x, y, color, speed);
-        this.#abilities = [new BasicMove(this), new BasicAttack(this, "attack", "basic attack", 7, 100)];
-    }
-
-    get abilities() { return this.#abilities; }
-
-    renderUnit(size, ctx) {
-        ctx.fillStyle = this.color;
-        ctx.beginPath();
-        ctx.arc(
-            (this.x * size) + (size / 2),
-            (this.y * size) + (size / 2),
-            size / 2.5,
-            0,
-            Math.PI * 2
-        );
-        ctx.fill();
+    constructor(x, y, color, hp, speed){
+        super(x, y, color, "Player", hp, speed);
+        this.abilities.push(new BasicMove(this), new BasicAttack(this, "attack", "basic attack", 7, 100));
     }
 }

@@ -1,0 +1,39 @@
+export class Obstacle {
+    #x;
+    #y;
+    #color;
+    #shape;
+
+    constructor(x, y, color, shape){
+        this.#x = x;
+        this.#y = y;
+        this.#color = color;
+        this.#shape = shape;
+    }
+
+    get x() { return this.#x; }
+    set x(int) { this.#x = int; }
+    get y() { return this.#y; }
+    set y(int) { this.#y = int; }
+    get color() { return this.#color; }
+    set color(str) { this.#color = str; }
+}
+
+export class Cover extends Obstacle {
+    #hp; 
+
+    constructor(x,y){
+        super(x, y, "#333", "Square");
+        this.#hp = 2;
+    }
+
+    get hp() { return this.#hp; }
+    set hp(int) { this.#hp = int; }
+
+    damage(amnt) {
+        if(amnt > 0){
+            this.#hp--;
+            this.color = "#622020";
+        }
+    }
+}

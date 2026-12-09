@@ -32,7 +32,7 @@ export class Combatant extends Unit {
     #abilities;
 
     constructor(x,y, color, faction, hp, speed){
-        super(x, y, color, "Square", faction);
+        super(x, y, color, "Circle", faction);
         this.#hp = hp;
         this.#speed = speed;
         this.#abilities = [];

@@ -13,15 +13,28 @@ body {
     margin: 0;
 }
 
+.flex {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+}
+
 canvas {
     border: 2px solid #215E61;
     background-color: #111;
 }
 
-button {
-    height: 180px;
-    width: 270px;
+#abilityButtons {
+    padding: 10px;
+    width: 1000px;
+    button {
+        margin: 5px;
+        height: 180px;
+        width: 100%;
+    }
 }
+
+
 
 .unusable {
     background-color: grey;

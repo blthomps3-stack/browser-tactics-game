@@ -7,6 +7,7 @@ import { Cover } from "./Obstacle.js";
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const abbtns = document.getElementById('abilityButtons');
+const endbtn = document.getElementById('endTurn');
 
 const TILE_SIZE = 40;
 
@@ -106,7 +107,7 @@ window.addEventListener("keydown", function(e) {
     }
     else if (e.key === "Shift") {
         //for testing
-        console.log(grid.units);
+        console.log(player);
     }
 });
 
@@ -129,6 +130,29 @@ function showAbilities(unit){
 function hideAbilities() {
     abbtns.innerHTML = "";
 }
+
+function startTurn() {
+    console.log("turn start");
+    for(const unit of grid.units){
+        if(!!unit.abilities){
+            for(const ability of unit.abilities){
+                if(ability.CD > 0){ ability.CD -= 1; }
+            }
+        }
+    }
+}
+
+function endTurn() {
+    console.log("turn end");
+    dispatch({ type: "CANCEL" });
+    dispatch({ type: "CANCEL" });
+    // Enemy actions go here
+    startTurn();
+}
+
+endbtn.addEventListener('click', function() {
+    endTurn();
+});
 
 function update(deltaTime) {}
 function render() {

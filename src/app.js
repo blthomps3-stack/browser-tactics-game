@@ -11,13 +11,14 @@ const endbtn = document.getElementById('endTurn');
 
 const TILE_SIZE = 40;
 
-const player = new Player(2, 5, '#652886', 100, 6);
-grid[player.x][player.y].occupant = player;
-grid.units.push(player);
+const player1 = new Player(2, 5, '#652886', 100, 6);
+const player2 = new Player(3, 3, '#28866a', 100, 6);
+const player3 = new Player(4, 7, '#865428', 100, 6);
 
-const enemy = new Enemy(14, 4, '#862828', 40, 4)
-grid[enemy.x][enemy.y].occupant = enemy;
-grid.units.push(enemy);
+const enemy1 = new Enemy(14, 4, '#862828', 40, 4);
+const enemy2 = new Enemy(14, 6, '#862828', 40, 4);
+const enemy3 = new Enemy(17, 2, '#862828', 40, 4);
+
 
 const gameState = {
     mode: "Default", // "Default" | "Info" | "Action"

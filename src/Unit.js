@@ -1,4 +1,5 @@
 import { BasicMove, BasicAttack } from "./Ability.js";
+import { grid } from "./Grid.js"; 
 
 export class Unit {
     #x;
@@ -36,6 +37,8 @@ export class Combatant extends Unit {
         this.#hp = hp;
         this.#speed = speed;
         this.#abilities = [];
+        grid[x][y].occupant = this;
+        grid.units.push(this);
     }
 
     get hp() { return this.#hp; }
@@ -52,7 +55,7 @@ export class Combatant extends Unit {
 export class Player extends Combatant {
 
     constructor(x, y, color, hp, speed){
-        super(x, y, color, "Player", hp, speed);
+        super(x, y, color, "Friendly", hp, speed);
         this.abilities.push(new BasicMove(this), new BasicAttack(this, "attack", "basic attack", 7, 100));
     }
 }

@@ -26,7 +26,7 @@ export class Ability {
     set CD(cd) { this.#CD = cd; }
 
     isUsable() {
-        if(this.#CD === 0 && this.#user.faction === "Player"){
+        if(this.#CD === 0 && this.#user.faction === "Friendly"){
             return true;
         }
         return false;

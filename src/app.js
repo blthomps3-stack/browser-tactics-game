@@ -2,7 +2,7 @@ import { GameLoop } from "./gameloop.js";
 import { Unit, Player, Enemy } from "./Unit.js";
 import { grid, GridPoint, getMoveRange, destroyUnit } from "./Grid.js";
 import { Renderer } from "./Renderer.js";
-import { Cover } from "./Obstacle.js";
+import { MeleeBehavior } from "./EnemyAI.js";
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -15,10 +15,11 @@ const player1 = new Player(2, 5, '#652886', 100, 6);
 const player2 = new Player(3, 3, '#28866a', 100, 6);
 const player3 = new Player(4, 7, '#865428', 100, 6);
 
-const enemy1 = new Enemy(14, 4, '#862828', 40, 4);
+const enemy1 = new Enemy(14, 4, '#862828', 40, 10);
 const enemy2 = new Enemy(14, 6, '#862828', 40, 4);
-const enemy3 = new Enemy(17, 2, '#862828', 40, 4);
+const enemy3 = new Enemy(15, 3, '#862828', 40, 4);
 
+console.log(grid.friendlies);
 
 const gameState = {
     mode: "Default", // "Default" | "Info" | "Action"
@@ -108,7 +109,7 @@ window.addEventListener("keydown", function(e) {
     }
     else if (e.key === "Shift") {
         //for testing
-        console.log(player);
+        //MeleeBehavior(enemy1);
     }
 });
 
@@ -148,6 +149,9 @@ function endTurn() {
     dispatch({ type: "CANCEL" });
     dispatch({ type: "CANCEL" });
     // Enemy actions go here
+    for(const enemy of grid.enemies){
+        MeleeBehavior(enemy);
+    }
     startTurn();
 }
 

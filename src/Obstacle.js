@@ -26,14 +26,18 @@ export class Obstacle {
 
 export class Cover extends Obstacle {
     #hp; 
+    #faction;
 
     constructor(x,y){
         super(x, y, "#333", "Square");
         this.#hp = 2;
+        this.#faction = "Cover";
     }
 
     get hp() { return this.#hp; }
     set hp(int) { this.#hp = int; }
+    get faction() { return this.#faction; }
+    set faction(str) { this.#faction = str; }
 
     damage(amnt) {
         if(amnt > 0){

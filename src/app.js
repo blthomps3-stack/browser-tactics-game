@@ -11,7 +11,7 @@ const endbtn = document.getElementById('endTurn');
 
 const TILE_SIZE = 40;
 
-const player1 = new Player(2, 5, '#652886', 100, 6);
+const player1 = new Player(2, 5, '#652886', 100, 20);
 const player2 = new Player(3, 3, '#28866a', 100, 6);
 const player3 = new Player(4, 7, '#865428', 100, 6);
 

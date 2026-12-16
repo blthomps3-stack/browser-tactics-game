@@ -1,4 +1,4 @@
-import { moveUnit, destroyUnit, getMoveRange, getBasicRange } from "./Grid.js";
+import { moveUnit, destroyUnit, getMoveRange, getBasicRange, sightLine } from "./Grid.js";
 
 export class Ability {
     #user;
@@ -80,6 +80,23 @@ export class BasicAttack extends Ability {
     effect(targetTile) {
         if(targetTile.occupant){
             targetTile.occupant.damage(this.#damage);
+            if(targetTile.occupant.hp <= 0){
+                destroyUnit(targetTile.occupant);
+            }
+        }
+        this.CD = this.maxCD;
+    }
+}
+
+export class SightAttack extends BasicAttack {
+    constructor(user, name, desc, dist, damage){
+        super(user, name, desc, dist, damage);
+    }
+
+    effect(targetTile){
+        targetTile = sightLine(this.user, targetTile);
+        if(targetTile.occupant){
+            targetTile.occupant.damage(this.damage);
             if(targetTile.occupant.hp <= 0){
                 destroyUnit(targetTile.occupant);
             }

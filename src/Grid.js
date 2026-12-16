@@ -159,9 +159,10 @@ export function pathToClosestFriendly(unit){
     for(const friendly of grid.friendlies){
         goals.push(grid[friendly.x][friendly.y]);
     }
-    if(!goals){
+    if(goals.length < 1){
         return [];
     }
+    console.log(goals);
     openList.push(start);
 
     while(openList.length > 0){
@@ -245,6 +246,69 @@ export function getBasicRange(unit, dist){
     }
 
     return [];
+}
+
+// This uses a bresenham algorithm for the time being
+// (which is simpler but the results feel less natural)
+function makeRay(xStart, yStart, xEnd, yEnd) {
+    var deltaX = Math.floor(Math.abs(xEnd - xStart));
+    var deltaY = Math.floor(Math.abs(yEnd - yStart));
+    var xStep = (xEnd >= xStart) ? 1 : -1;
+    var yStep = (yEnd >= yStart) ? 1 : -1;
+    var error = deltaX - deltaY;
+    var xGrid = xStart, yGrid = yStart;
+
+    function hasNext() {
+        return !(xGrid === xEnd && yGrid === yEnd);
+    }
+
+    function next() {
+        var toReturn = { x: xGrid, y: yGrid };
+
+        var twoError = 2 * error;
+        if (twoError > (-1 * deltaY)) {
+            error -= deltaY;
+            xGrid += xStep;
+        }
+        if (twoError < deltaX) {
+            error += deltaX;
+            yGrid += yStep;
+        }
+
+        return toReturn;
+    }
+
+    return {
+        next: next,
+        hasNext: hasNext
+    };
+}
+
+// This *should* work, but I wouldn't be surprised if I missed an edge case
+// Basically: If you clicked on yourself or an adjacent piece of cover, it'll hit that
+// If you clicked on something else it'll ignore both of those
+export function sightLine(unit, targetTile) {
+    let ray = makeRay(
+        unit.x, unit.y,
+        targetTile.x, targetTile.y
+    );
+    let p = ray.next(); // increments first tile immediately to avoid checking self
+    console.log(p);
+    if(ray.hasNext()) { // The first adjacent tile checked should ignore cover
+        p = ray.next();
+        console.log(p);
+        if (!!grid[p.x][p.y].occupant && grid[p.x][p.y].occupant.faction !== "Cover" && grid[p.x][p.y].occupant.faction !== unit.faction) {
+            return grid[p.x][p.y];
+        }
+    }
+    while (ray.hasNext()) {
+        p = ray.next();
+        console.log(p);
+        if (!!grid[p.x][p.y].occupant && grid[p.x][p.y].occupant.faction !== unit.faction) {
+            return grid[p.x][p.y];
+        }
+    }
+    return targetTile;
 }
 
 export function moveUnit(unit, targetTile){

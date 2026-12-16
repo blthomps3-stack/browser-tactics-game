@@ -27,7 +27,7 @@ export function MeleeBehavior(unit) {
         }
     } else {
         let path = pathToClosestFriendly(unit);
-        if(!path) { console.log("Failed to find valid path"); }
-        moveUnit(unit, path[unit.speed]);
+        if(path.length < 1) { console.log("Failed to find valid path"); }
+        else { moveUnit(unit, path[unit.speed]); }
     }
 }

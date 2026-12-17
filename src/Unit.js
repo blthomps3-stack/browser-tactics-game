@@ -53,9 +53,7 @@ export class Combatant extends Unit {
     get abilities() { return this.#abilities; }
     
     damage(amnt) {
-        console.log("Before: " + this.#hp)
         this.#hp -= amnt;
-        console.log("After: " + this.#hp);
     }
 }
 

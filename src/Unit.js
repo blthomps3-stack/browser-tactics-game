@@ -1,11 +1,12 @@
-import { BasicMove, BasicAttack } from "./Ability.js";
+import { BasicMove, BasicAttack, SightAttack } from "./Ability.js";
+import { grid } from "./Grid.js"; 
 
 export class Unit {
     #x;
     #y;
     #color;
     #shape;
-    #faction; // "Friendly" | "Enemy" | "Neutral"
+    #faction; // "Friendly" | "Enemy"
 
     constructor(x, y, color, shape, faction){
         this.#x = x;
@@ -13,6 +14,13 @@ export class Unit {
         this.#color = color;
         this.#shape = shape;
         this.#faction = faction;
+        grid[x][y].occupant = this;
+        grid.units.push(this);
+        if(faction === "Enemy"){
+            grid.enemies.push(this);
+        } else if(faction === "Friendly") {
+            grid.friendlies.push(this);
+        }
     }
 
     get x() { return this.#x; }
@@ -45,14 +53,21 @@ export class Combatant extends Unit {
     get abilities() { return this.#abilities; }
     
     damage(amnt) {
-        this.hp -= amnt;
+        this.#hp -= amnt;
     }
 }
 
 export class Player extends Combatant {
 
     constructor(x, y, color, hp, speed){
-        super(x, y, color, "Player", hp, speed);
-        this.abilities.push(new BasicMove(this), new BasicAttack(this, "attack", "basic attack", 7, 100));
+        super(x, y, color, "Friendly", hp, speed);
+        this.abilities.push(new BasicMove(this), new SightAttack(this, "attack", "basic attack", 7, 100));
+    }
+}
+
+export class Enemy extends Combatant {
+    constructor(x,y,color,hp, speed){
+        super(x,y,color, "Enemy", hp, speed);
+        this.abilities.push(new BasicMove(this), new BasicAttack(this, "attack", "basic attack", 7, 20));
     }
 }

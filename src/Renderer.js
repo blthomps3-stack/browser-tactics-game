@@ -6,7 +6,7 @@ export class Renderer {
         this.tileSize = tileSize;
     }
 
-    draw(units, state) {
+    draw(state) {
         const { ctx, tileSize } = this;
         ctx.clearRect(0, 0, grid.length * tileSize, grid[0].length * tileSize);
 
@@ -20,18 +20,12 @@ export class Renderer {
 
         // targetable tiles during action mode
         for(const tile of state.validTiles) {
-            ctx.fillStyle = "rgba(75, 124, 208, 0.45)";
+            ctx.fillStyle = state.highlightCol;
             ctx.fillRect(tile.x * tileSize, tile.y * tileSize, tileSize-1, tileSize-1);
         }
 
-        // obstacles
-        for(const obstacle of grid.obstacles) {
-            ctx.fillStyle = obstacle.color;
-            ctx.fillRect(obstacle.x * tileSize, obstacle.y * tileSize, tileSize-1, tileSize-1);
-        }
-
         // units
-        for(const unit of units) {
+        for(const unit of grid.units) {
             ctx.fillStyle = unit.color;
             if(unit.shape === "Circle"){
                 const cx = (unit.x + 0.5) * tileSize;
